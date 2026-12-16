@@ -45,6 +45,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cognitive_account_connection_custom_keys : (
+        (v.custom_keys_key_vault_id == null) == (v.custom_keys_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both custom_keys_key_vault_id and custom_keys_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_account_connection_custom_keys : (
         can(regex("^[a-zA-Z0-9][a-zA-Z0-9_-]{2,32}$", v.name))
       )
     ])
@@ -56,7 +64,7 @@ EOT
         contains(["CustomKeys", "RemoteA2A", "RemoteTool"], v.category)
       )
     ])
-    error_message = "must be one of: CustomKeys, RemoteA2A, RemoteTool"
+    error_message = "must be one of: \"CustomKeys\", \"RemoteA2A\", \"RemoteTool\""
   }
   validation {
     condition = alltrue([
